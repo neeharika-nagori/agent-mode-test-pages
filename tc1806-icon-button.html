@@ -18,6 +18,9 @@
   .visually-hidden { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px;
                      overflow: hidden; opacity: 0; white-space: nowrap; }
   .out { margin-left: 12px; font-weight: 600; }
+  .banner { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            background: #fff4c2; border: 1px solid #e0c200; border-radius: 6px; padding: 8px 12px; }
+  .menu { display: none; margin: 12px 0 0; padding: 8px 24px; border: 1px solid #ccc; border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -25,21 +28,25 @@
 
 <section id="caseA">
   <h2>Case A: close button with a zero-size icon</h2>
-  <a class="ctl" href="#" aria-label="Close banner"
-     onclick="document.getElementById('outA').textContent='Banner closed';return false;"><i class="ico"></i></a>
-  <span class="out" id="outA">Banner open</span>
+  <div id="bannerA" class="banner">
+    <span>Winter sale: 20% off everything</span>
+    <a class="ctl" href="#" aria-label="Close banner"
+       onclick="document.getElementById('bannerA').style.display='none';document.getElementById('outA').textContent='Banner closed';return false;"><i class="ico"></i></a>
+  </div>
+  <p class="out" id="outA"></p>
 </section>
 
 <section id="caseB">
   <h2>Case B: menu button with a visually-hidden label</h2>
   <a class="ctl" href="#"
-     onclick="document.getElementById('outB').textContent='Menu opened';return false;">
+     onclick="document.getElementById('menuB').style.display='block';document.getElementById('outB').textContent='Menu opened';return false;">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="position:absolute;left:11px;top:11px">
       <rect y="2" width="18" height="2"/><rect y="8" width="18" height="2"/><rect y="14" width="18" height="2"/>
     </svg>
     <span class="visually-hidden">Open menu</span>
   </a>
-  <span class="out" id="outB">Menu closed</span>
+  <ul id="menuB" class="menu"><li>Home</li><li>Courses</li><li>Settings</li></ul>
+  <p class="out" id="outB"></p>
 </section>
 
 <section id="control">
