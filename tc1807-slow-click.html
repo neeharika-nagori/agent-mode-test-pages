@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TC-1807 slow click</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 32px; }
+  button { font-size: 18px; padding: 10px 20px; }
+  #overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; }
+  #out { margin-left: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>TC-1807 test page: a click whose confirmation comes late</h1>
+<p>Clicking <b>Open details</b> freezes the page for 20 seconds (longer than the worker's 15 s click
+   timeout), then shows "Details opened". The click works, but its confirmation comes too late.</p>
+<p>Add <code>?overlay=1</code> to the URL to cover the button so the click cannot land (negative case).</p>
+<button id="open">Open details</button><span id="out">Details closed</span>
+<div id="overlay"></div>
+<script>
+  if (new URLSearchParams(location.search).get("overlay") === "1") {
+    document.getElementById("overlay").style.display = "block";
+  }
+  document.getElementById("open").addEventListener("click", () => {
+    const t = Date.now();
+    while (Date.now() - t < 20000) { /* block the main thread */ }
+    document.getElementById("out").textContent = "Details opened";
+  });
+</script>
+</body>
+</html>

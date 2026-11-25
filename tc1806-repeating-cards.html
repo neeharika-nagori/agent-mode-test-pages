@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TC-1806 repeating cards</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; max-width: 900px; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 16px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 12px; color: #555; }
+  .actions { list-style: none; margin: 0; padding: 0; }
+  /* Same zero-size-icon link on every card (the row 99 "Edit & Activate" shape). */
+  .edit { display: inline-block; position: relative; width: 40px; height: 40px; border: 1px solid #888;
+          border-radius: 6px; background: #f4f4f4; }
+  .edit i { display: inline-block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .edit i::before { content: "\270E"; position: absolute; left: -9px; top: -12px; font-size: 18px; }
+  #status { margin-top: 24px; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>TC-1806 test page: repeating listing cards</h1>
+<div class="grid" id="grid"></div>
+<div id="status">Nothing selected</div>
+<script>
+  const listings = ["Maple Court Apartments", "Riverside Lofts", "Oak Hill Residences", "Lakeview Terrace", "Pine Grove Homes"];
+  const grid = document.getElementById("grid");
+  listings.forEach((name, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<h3>' + name + '</h3><p>Listing #' + (i + 1) + ', 2 bed, available now</p>' +
+      '<ul class="actions"><li><a class="edit" href="#" title="Edit &amp; Activate"><i></i></a></li></ul>';
+    card.querySelector("a").addEventListener("click", (e) => {
+      e.preventDefault();
+      document.getElementById("status").textContent = "Editing " + name;
+    });
+    grid.appendChild(card);
+  });
+</script>
+</body>
+</html>
