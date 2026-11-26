@@ -5,47 +5,70 @@
 <title>TC-1806 icon-only controls</title>
 <style>
   body { font: 16px/1.4 system-ui, sans-serif; margin: 32px; }
-  section { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-bottom: 24px; max-width: 520px; }
+  section { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-bottom: 24px; max-width: 560px; }
   h2 { font-size: 18px; margin: 0 0 12px; }
-  .ctl { display: inline-block; position: relative; width: 40px; height: 40px; border: 1px solid #888;
-         border-radius: 6px; background: #f4f4f4; cursor: pointer; vertical-align: middle; }
-  /* A: zero-size icon. The <i> box is 0x0; its glyph is drawn by ::before, so a click on the glyph
-     reports the <i> as the target (the row 99/127 shape). */
-  .ico { display: inline-block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
-  .ico::before { content: "\2715"; position: absolute; left: -9px; top: -12px; font-size: 18px; }
-  /* B: a "visually-hidden" label laid over the control's centre. 1x1, opacity 0 but still hit by a
-     click at the centre (the row 147/148 shape). */
-  .visually-hidden { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px;
-                     overflow: hidden; opacity: 0; white-space: nowrap; }
-  .out { margin-left: 12px; font-weight: 600; }
-  .banner { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-            background: #fff4c2; border: 1px solid #e0c200; border-radius: 6px; padding: 8px 12px; }
-  .menu { display: none; margin: 12px 0 0; padding: 8px 24px; border: 1px solid #ccc; border-radius: 6px; }
+  .out { margin: 12px 0 0; font-weight: 600; }
+
+  /* Case A mirrors rows 99/127 (Affordable Housing "Edit & Activate"): the saved target was a
+     position-only path (div[15]/div[N] ... li[1]/a/i) ending on a zero-size icon. The link has no id,
+     no text and no aria-label, only a title. The <i> box is 0x0; its glyph is drawn by ::before, so a
+     click on the glyph reports the <i> as the target. */
+  .listing { display: flex; justify-content: space-between; align-items: center;
+             border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; }
+  .listing-actions { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+  .listing-actions a { display: inline-block; position: relative; width: 36px; height: 36px;
+                       border: 1px solid #888; border-radius: 6px; background: #f4f4f4; color: #222; }
+  .fa { display: inline-block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; font-style: normal; }
+  .fa-pencil-square-o::before { content: "\270E"; position: absolute; left: -8px; top: -12px; font-size: 17px; }
+  .fa-trash-o::before { content: "\2716"; position: absolute; left: -7px; top: -11px; font-size: 15px; }
+
+  /* Case B mirrors rows 147/148 (OpenLMS, Moodle markup): the saved target was a "visually-hidden"
+     span (visibility false). This is Bootstrap 5's exact .visually-hidden rule: 1x1, margin -1px,
+     clipped to nothing, so a click can never land on it. The icon next to it is what you see. */
+  .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important;
+                     padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+                     clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+  .btn-icon { display: inline-flex; align-items: center; justify-content: center; position: relative;
+              width: 40px; height: 40px; border: 1px solid #888; border-radius: 6px; background: #f4f4f4;
+              color: #222; text-decoration: none; }
+  .icon.fa-bars { position: static; width: 18px; height: 18px; }
+  .icon.fa-bars::before { content: "\2630"; font-size: 18px; line-height: 18px; }
+  .dropdown-menu { display: none; margin: 12px 0 0; padding: 8px 24px; border: 1px solid #ccc; border-radius: 6px; }
 </style>
 </head>
 <body>
 <h1>TC-1806 test page: icon-only controls</h1>
 
 <section id="caseA">
-  <h2>Case A: close button with a zero-size icon</h2>
-  <div id="bannerA" class="banner">
-    <span>Winter sale: 20% off everything</span>
-    <a class="ctl" href="#" aria-label="Close banner"
-       onclick="document.getElementById('bannerA').style.display='none';document.getElementById('outA').textContent='Banner closed';return false;"><i class="ico"></i></a>
+  <h2>Case A: "Edit &amp; Activate" icon on a listing</h2>
+  <div id="listingPanel">
+    <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+    <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+    <div>
+      <div class="listing">
+        <div><b>Maple Court Apartments</b><br><span>Listing #1024, 2 bed, inactive</span></div>
+        <ul class="listing-actions">
+          <li><a href="javascript:void(0)" title="Edit &amp; Activate"
+                 onclick="document.getElementById('outA').textContent='Editing Maple Court Apartments'"><i class="fa fa-pencil-square-o"></i></a></li>
+          <li><a href="javascript:void(0)" title="Delete"
+                 onclick="document.getElementById('outA').textContent='Deleted Maple Court Apartments'"><i class="fa fa-trash-o"></i></a></li>
+        </ul>
+      </div>
+    </div>
   </div>
   <p class="out" id="outA"></p>
 </section>
 
 <section id="caseB">
   <h2>Case B: menu button with a visually-hidden label</h2>
-  <a class="ctl" href="#"
-     onclick="document.getElementById('menuB').style.display='block';document.getElementById('outB').textContent='Menu opened';return false;">
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="position:absolute;left:11px;top:11px">
-      <rect y="2" width="18" height="2"/><rect y="8" width="18" height="2"/><rect y="14" width="18" height="2"/>
-    </svg>
-    <span class="visually-hidden">Open menu</span>
-  </a>
-  <ul id="menuB" class="menu"><li>Home</li><li>Courses</li><li>Settings</li></ul>
+  <div class="action-menu">
+    <a href="#" class="btn btn-icon dropdown-toggle" role="button" aria-haspopup="true" aria-expanded="false"
+       onclick="document.getElementById('menuB').style.display='block';this.setAttribute('aria-expanded','true');document.getElementById('outB').textContent='Menu opened';return false;">
+      <i class="icon fa fa-bars fa-fw" aria-hidden="true"></i>
+      <span class="visually-hidden">Open menu</span>
+    </a>
+  </div>
+  <ul id="menuB" class="dropdown-menu"><li>Home</li><li>Courses</li><li>Settings</li></ul>
   <p class="out" id="outB"></p>
 </section>
 
