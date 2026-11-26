@@ -33,11 +33,9 @@
               color: #222; text-decoration: none; }
   .icon.fa-bars { position: static; width: 18px; height: 18px; }
   .icon.fa-bars::before { content: "\2630"; font-size: 18px; line-height: 18px; }
-  /* While the mouse is over the button, the hidden label grows to cover it (text stays invisible).
-     A live click moves the mouse there first, so the click lands on the label and the recorder saves
-     the label, as on rows 147/148. A replay click does not hover first: the label is back to 1x1 and
-     clipped, so clicking it is blocked by the button ("click intercepted" / "not interactable"). */
-  .btn-icon:hover .visually-hidden { top: 0 !important; left: 0 !important; width: 100% !important;
+  /* Case B2 only (forced shape, an assumption): the label grows over the button while hovered, so a live
+     click lands on it, and the menu ignores scripted clicks, so the replay's JS fallback cannot rescue it. */
+  .btn-icon.forced:hover .visually-hidden { top: 0 !important; left: 0 !important; width: 100% !important;
                                      height: 100% !important; margin: 0 !important; clip: auto !important;
                                      color: transparent !important; z-index: 1; }
   .dropdown-menu { display: none; margin: 12px 0 0; padding: 8px 24px; border: 1px solid #ccc; border-radius: 6px; }
@@ -70,13 +68,26 @@
   <h2>Case B: menu button with a visually-hidden label</h2>
   <div class="action-menu">
     <a href="#" class="btn btn-icon dropdown-toggle" role="button" aria-haspopup="true" aria-expanded="false"
-       onclick="if(!event.isTrusted){return false;}document.getElementById('menuB').style.display='block';this.setAttribute('aria-expanded','true');document.getElementById('outB').textContent='Menu opened';return false;">
+       onclick="document.getElementById('menuB').style.display='block';this.setAttribute('aria-expanded','true');document.getElementById('outB').textContent='Menu opened';return false;">
       <i class="icon fa fa-bars fa-fw" aria-hidden="true"></i>
       <span class="visually-hidden">Open menu</span>
     </a>
   </div>
   <ul id="menuB" class="dropdown-menu"><li>Home</li><li>Courses</li><li>Settings</li></ul>
   <p class="out" id="outB"></p>
+</section>
+
+<section id="caseB2">
+  <h2>Case B2: same menu, forced shape (assumption)</h2>
+  <div class="action-menu">
+    <a href="#" class="btn btn-icon dropdown-toggle forced" role="button" aria-haspopup="true" aria-expanded="false"
+       onclick="if(!event.isTrusted){return false;}document.getElementById('menuB2').style.display='block';this.setAttribute('aria-expanded','true');document.getElementById('outB2').textContent='Course menu opened';return false;">
+      <i class="icon fa fa-bars fa-fw" aria-hidden="true"></i>
+      <span class="visually-hidden">Open course menu</span>
+    </a>
+  </div>
+  <ul id="menuB2" class="dropdown-menu"><li>Grades</li><li>Participants</li><li>Reports</li></ul>
+  <p class="out" id="outB2"></p>
 </section>
 
 <section id="control">
