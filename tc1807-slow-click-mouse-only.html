@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TC-1807 slow click (mouse only)</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 32px; }
+  button { font-size: 18px; padding: 10px 20px; }
+  #out { margin-left: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>TC-1807 test page: slow click, mouse only</h1>
+<p>Clicking <b>Open details</b> with the mouse freezes the page for 20 seconds (longer than the
+   worker's 15 s click timeout), then shows "Details opened".</p>
+<p>Pressing <b>Enter</b> or <b>Space</b> on the button does nothing. So a replay that has no saved
+   click (only a key press) cannot open the details.</p>
+<button id="open">Open details</button><span id="out">Details closed</span>
+<script>
+  document.getElementById("open").addEventListener("click", (e) => {
+    // A click made from the keyboard has detail 0. A real mouse click has detail 1 or more.
+    if (e.detail === 0) return;
+    const t = Date.now();
+    while (Date.now() - t < 20000) { /* block the main thread */ }
+    document.getElementById("out").textContent = "Details opened";
+  });
+</script>
+</body>
+</html>
