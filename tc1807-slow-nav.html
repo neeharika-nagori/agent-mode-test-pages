@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TC-1807 slow link</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 32px; }
+  a { font-size: 18px; }
+</style>
+</head>
+<body>
+<h1>TC-1807 test page: slow link</h1>
+<p>Clicking <b>Find a store</b> freezes the page for 8 seconds, then opens a page that takes
+   10 seconds to respond. In total that is longer than the worker's 15 s click timeout, and the
+   timeout happens while Playwright waits for the new page ("click action done").</p>
+<p>The new page shows <code>{"delay":"10"}</code>.</p>
+<a id="store" href="https://postman-echo.com/delay/10">Find a store</a>
+<script>
+  document.getElementById("store").addEventListener("click", () => {
+    const t = Date.now();
+    while (Date.now() - t < 8000) { /* block the main thread */ }
+  });
+</script>
+</body>
+</html>
