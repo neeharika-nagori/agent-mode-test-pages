@@ -12,7 +12,7 @@
 <body>
 <h1>TC-1807 test page: slow click, mouse only</h1>
 <p>Clicking <b>Open details</b> with the mouse freezes the page for 20 seconds (longer than the
-   worker's 15 s click timeout), then shows "Details opened".</p>
+   worker's 15 s click timeout), then updates the status text next to the button.</p>
 <p>Pressing <b>Enter</b> or <b>Space</b> on the button does nothing. So a replay that has no saved
    click (only a key press) cannot open the details.</p>
 <button id="open">Open details</button><span id="out">Details closed</span>
