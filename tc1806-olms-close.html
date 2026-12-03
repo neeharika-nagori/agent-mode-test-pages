@@ -5,10 +5,10 @@
 <title>TC-1806 OpenLMS dialog close (customer 2 copy)</title>
 <style>
   body { font: 15px/1.4 system-ui, sans-serif; margin: 0; }
-  header, nav, main, footer { padding: 12px 24px; }
-  header { background: #1f2a44; color: #fff; }
+  .page { padding: 12px 24px; }
+  header { background: #1f2a44; color: #fff; padding: 12px 24px; }
   .moodle-dialogue-base { position: fixed; inset: 0; background: rgba(0,0,0,.35); }
-  .moodle-dialogue-base[aria-hidden="true"] { display: none; }
+  .moodle-dialogue-base.moodle-dialogue-hidden { display: none; }
   .moodle-dialogue { width: 520px; margin: 80px auto; background: #fff; border-radius: 6px; }
   .moodle-dialogue-hd { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #ddd; }
   .yui3-button.closebutton { width: 28px; height: 28px; border: 0; background: #eee; cursor: pointer; }
@@ -19,22 +19,22 @@
 </head>
 <body>
 <!--
-  Copy of customer 2's failing step (OpenLMS / Moodle, YUI dialogs):
-  - the step clicks the Close (x) button of a dialog; the button has no text and an auto-generated
-    YUI id (yui_3_18_1_1_<page-load-time>_<n>), so the id never matches on replay;
-  - the page also holds hidden dialogs (aria-hidden, display:none) whose Close buttons have the same classes;
-  - how many hidden dialogs come first depends on the clock (changes every 45 s, 1..6), so the saved position
-    points elsewhere at replay time.
+  Copy of customer 2's failing step f5d04d4b (OpenLMS / Moodle YUI dialogs):
+  - the Close (x) button has no text and a YUI id with the page-load time in it
+    (yui_3_18_1_1_<page-load-ms>_<n>), so the saved id never matches on replay;
+  - Moodle appends every dialog as a direct child of <body>, after the page content; closed dialogs stay in the
+    DOM with display:none, each with an identical Close (x) button;
+  - how many closed dialogs exist depends on the clock (?period=<s>, default 20 s; 10..22 dialogs, growing by one
+    per period), so the open dialog is body/div[23] at record time and body/div[13]-like positions differ at
+    replay: the saved position then points at a HIDDEN dialog's Close button.
 -->
 <header>OpenLMS sandbox copy</header>
-<nav>Home / My courses / Course 101</nav>
-<main>
+<div class="page">
   <h1>Course 101</h1>
   <p>Customer 2 copy: open the activity chooser, then close it with its Close (x) button.</p>
   <button id="add-activity" type="button">Add an activity or resource</button>
   <span id="status">Chooser not opened</span>
-</main>
-<footer>Footer</footer>
+</div>
 <script>
 (function () {
   var t0 = Date.now();
@@ -42,7 +42,7 @@
   function yuiId() { seq += 1; return "yui_3_18_1_1_" + t0 + "_" + seq; }
   function dialog(title, hidden) {
     var base = document.createElement("div");
-    base.className = "moodle-dialogue-base";
+    base.className = "moodle-dialogue-base" + (hidden ? " moodle-dialogue-hidden" : "");
     base.setAttribute("aria-hidden", hidden ? "true" : "false");
     base.innerHTML =
       '<div class="moodle-dialogue"><div class="moodle-dialogue-wrap">' +
@@ -51,16 +51,13 @@
       '<div class="moodle-dialogue-bd"><p>' + title + ' content</p></div></div></div>';
     return base;
   }
-  // Hidden dialogs are direct children of <body> (as on the customer's page), so the open dialog's
-  // body/div[k] position depends on how many there are.
-  var mainEl = document.querySelector("main");
-  var periodMs = 1000 * (Number(new URLSearchParams(location.search).get("period")) || 45);
-  var n = 1 + (Math.floor(Date.now() / periodMs) % 6);
-  var titles = ["Confirm", "Delete activity", "Move activity", "Share", "Report", "Help"];
-  for (var i = 0; i < n; i++) document.body.insertBefore(dialog(titles[i], true), mainEl);
+  var periodMs = 1000 * (Number(new URLSearchParams(location.search).get("period")) || 20);
+  var n = 10 + (Math.floor(Date.now() / periodMs) % 13);
+  for (var i = 0; i < n; i++) document.body.appendChild(dialog("Dialog " + (i + 1), true));
   document.getElementById("add-activity").addEventListener("click", function () {
     var d = dialog("Add an activity or resource", false);
     d.querySelector(".closebutton").addEventListener("click", function () {
+      d.className += " moodle-dialogue-hidden";
       d.setAttribute("aria-hidden", "true");
       document.getElementById("status").textContent = "Chooser closed";
     });
