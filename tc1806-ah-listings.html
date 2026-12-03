@@ -26,8 +26,8 @@
   Copies what the customer's replay data shows:
   - every card has the same action menu: ul > li > a[data-track="listing-card-edit-activate"] > i.far.fa-edit + "Edit & Activate"
   - only DRAFT cards show that link; on other cards it exists but is hidden (display:none, as a knockout `visible:` binding does)
-  - the list CHANGES between the AI run and the replay (customer: div[21] -> div[23]). Here 1-3 new cards sit at the top,
-    depending on the clock (changes every 40 s), so the draft card is in a different slot at replay time.
+  - the list CHANGES between the AI run and the replay (customer: div[21] -> div[23]). Here 1-8 new cards sit at the top,
+    depending on the clock (changes every 45 s), so the draft card is in a different slot at replay time.
 -->
 <form id="form">
   <div class="pagecontainer">
@@ -46,8 +46,9 @@
 <script>
 (function () {
   // The replay runs in a NEW browser, so browser storage cannot carry "the list grew". Like the customer's server-side list,
-  // the number of new listings depends on the clock: it changes every 40 s (1, 2 or 3 new cards at the top).
-  var loads = 1 + (Math.floor(Date.now() / 40000) % 3);
+  // the number of new listings depends on the clock: it changes every 45 s (1..8 new cards at the top, a 6-minute cycle,
+  // so a record-to-replay gap of 45 s to 5 min always shows a different list).
+  var loads = 1 + (Math.floor(Date.now() / 45000) % 8);
   try { var forced = new URLSearchParams(location.search).get("extra"); if (forced) loads = parseInt(forced, 10); } catch (e) {}
   var base = [
     { title: "2 Bedroom Apartment at 14 Elm Street", status: "Active" },
@@ -57,7 +58,7 @@
     { title: "3 Bedroom House at 860 6th Avenue", status: "Active" }
   ];
   var extra = [];
-  for (var i = 0; i < Math.min(loads, 6); i++) extra.push({ title: "New listing #" + (i + 1) + " at 1" + i + " Oak Lane", status: "Active" });
+  for (var i = 0; i < Math.min(loads, 8); i++) extra.push({ title: "New listing #" + (i + 1) + " at 1" + i + " Oak Lane", status: "Active" });
   var all = extra.reverse().concat(base);
   var host = document.getElementById("cards");
   all.forEach(function (l, idx) {
