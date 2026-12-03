@@ -26,8 +26,8 @@
   Copies what the customer's replay data shows:
   - every card has the same action menu: ul > li > a[data-track="listing-card-edit-activate"] > i.far.fa-edit + "Edit & Activate"
   - only DRAFT cards show that link; on other cards it exists but is hidden (display:none, as a knockout `visible:` binding does)
-  - the list GROWS between the AI run and the replay (customer: div[21] -> div[23]). Here one more card is added at the top on
-    every page load in the same tab (localStorage counter), so the draft card moves down one slot per load.
+  - the list CHANGES between the AI run and the replay (customer: div[21] -> div[23]). Here 1-3 new cards sit at the top,
+    depending on the clock (changes every 40 s), so the draft card is in a different slot at replay time.
 -->
 <form id="form">
   <div class="pagecontainer">
@@ -45,9 +45,10 @@
 </form>
 <script>
 (function () {
-  var key = "tc1806_ah_loads";
-  var loads = 0;
-  try { loads = parseInt(localStorage.getItem(key) || "0", 10) + 1; localStorage.setItem(key, String(loads)); } catch (e) { loads = 1; }
+  // The replay runs in a NEW browser, so browser storage cannot carry "the list grew". Like the customer's server-side list,
+  // the number of new listings depends on the clock: it changes every 40 s (1, 2 or 3 new cards at the top).
+  var loads = 1 + (Math.floor(Date.now() / 40000) % 3);
+  try { var forced = new URLSearchParams(location.search).get("extra"); if (forced) loads = parseInt(forced, 10); } catch (e) {}
   var base = [
     { title: "2 Bedroom Apartment at 14 Elm Street", status: "Active" },
     { title: "Room for Rent at 88 Lake Road", status: "Active" },
