@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TC-1806 C3 product page</title>
+<style>body{font:16px/1.4 system-ui,sans-serif;margin:32px} .btn-view-cart{display:inline-block;padding:10px 20px;background:#1a5fb4;color:#fff;text-decoration:none}</style>
+</head>
+<body>
+<div><h1>Brass Table Lamp</h1></div>
+<div><p>Added to your cart.</p></div>
+<div><div><div></div><div></div><div><a class="btn-view-cart btn btn-primary" href="#" id="vc">VIEW CART</a></div></div></div>
+<div id="cart-status">Cart closed</div>
+<script>
+document.getElementById("vc").addEventListener("click", (e) => {
+  e.preventDefault();
+  document.getElementById("cart-status").textContent = "Cart opened: 1 item";
+});
+</script>
+</body>
+</html>
