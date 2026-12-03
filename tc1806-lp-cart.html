@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TC-1806 C3 cart</title>
+<style>body{font:16px/1.4 system-ui,sans-serif;margin:32px}</style>
+</head>
+<body>
+<main><h1>Shopping Cart</h1><p id="item"></p></main>
+<script>
+let n = ""; try { n = localStorage.getItem("tc1806cart") || ""; } catch (e) {}
+document.getElementById("item").textContent = n ? "1 item: " + n : "Your cart is empty";
+</script>
+</body>
+</html>
