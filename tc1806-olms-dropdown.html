@@ -53,12 +53,16 @@
   names.forEach(function (name) {
     var li = document.createElement("li");
     li.className = "activity";
+    // Moodle gives every activity a stable course-module id (li#module-<cmid>); the action-menu toggle carries it too.
+    var cmid = 0; for (var c = 0; c < name.length; c++) cmid = (cmid * 31 + name.charCodeAt(c)) % 90000;
+    cmid += 10000;
+    li.id = "module-" + cmid;
     var menu = items.map(function (t) { return '<a class="dropdown-item menu-action" href="#" role="menuitem">' + t + '</a>'; }).join("") +
       '<a class="dropdown-item editing_delete text-danger menu-action" href="#" role="menuitem"> Delete</a>';
     li.innerHTML =
       '<div class="activity-item"><div class="activityname">' + name + '</div>' +
       '<div class="action-menu"><div class="dropdown">' +
-        '<button type="button" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Edit actions for ' + name + '">Edit</button>' +
+        '<button type="button" id="action-menu-toggle-' + cmid + '" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Edit actions for ' + name + '">Edit</button>' +
         '<div class="dropdown-menu" role="menu">' + menu + '</div>' +
       '</div></div></div>';
     var btn = li.querySelector(".dropdown-toggle"), dm = li.querySelector(".dropdown-menu");
