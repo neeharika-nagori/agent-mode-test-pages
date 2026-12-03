@@ -48,7 +48,8 @@
   // The replay runs in a NEW browser, so browser storage cannot carry "the list grew". Like the customer's server-side list,
   // the number of new listings depends on the clock: it changes every 45 s (1..8 new cards at the top, a 6-minute cycle,
   // so a record-to-replay gap of 45 s to 5 min always shows a different list).
-  var loads = 1 + (Math.floor(Date.now() / 45000) % 8);
+  var periodMs = 1000 * (Number(new URLSearchParams(location.search).get("period")) || 45); // ?period=<s> (default 45 s)
+  var loads = 1 + (Math.floor(Date.now() / periodMs) % 8);
   try { var forced = new URLSearchParams(location.search).get("extra"); if (forced) loads = parseInt(forced, 10); } catch (e) {}
   var base = [
     { title: "2 Bedroom Apartment at 14 Elm Street", status: "Active" },
