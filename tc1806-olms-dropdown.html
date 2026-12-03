@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TC-1806 course activities (OpenLMS shape)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f5f7; }
+  #page { padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .note { color: #555; font-size: 13px; margin: 0 0 12px; }
+  #status { font-weight: bold; min-height: 20px; margin: 0 0 12px; }
+  ul.section { list-style: none; margin: 0; padding: 0; width: 560px; }
+  li.activity { background: #fff; border: 1px solid #ddd; border-radius: 8px; margin: 0 0 8px; padding: 10px 12px; position: relative; }
+  .activity-item { display: flex; justify-content: space-between; align-items: center; }
+  .activityname { font-size: 15px; }
+  .dropdown { position: relative; }
+  .dropdown-toggle { background: #eef; border: 1px solid #99c; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  /* Bootstrap behaviour: a menu is display:none until it has .show */
+  .dropdown-menu { display: none; position: absolute; right: 0; top: 30px; z-index: 10; background: #fff; border: 1px solid #ccc; border-radius: 6px; min-width: 290px; padding: 4px 0; box-shadow: 0 4px 10px rgba(0,0,0,.15); }
+  .dropdown-menu.show { display: block; }
+  .dropdown-item { display: block; padding: 6px 14px; color: #222; text-decoration: none; font-size: 14px; }
+  .dropdown-item:hover { background: #f0f0f0; }
+  .text-danger { color: #b02a37; }
+</style>
+</head>
+<body id="page-course-view">
+<!--
+  TC-1806 (Stability 1.10) OpenLMS-shape page. Copies the customer's raw failure "Click on ' Delete' link" (step name
+  "Delete menuitem in Edit dropdown"): each activity has an Edit dropdown (Bootstrap: menu hidden until opened) whose 7th
+  item is a.dropdown-item.editing_delete.text-danger.menu-action " Delete". The activity list changes with the clock
+  (1-8 new activities at the top, changes every 45 s, 6-minute cycle) the way the customer's course gained activities between
+  runs, so at replay the saved Delete position sits inside ANOTHER activity's closed (hidden) menu.
+-->
+<div id="page">
+  <h1>Course: Automation sandbox</h1>
+  <p class="note">Each activity has an <b>Edit</b> menu. Delete removes the activity.</p>
+  <div id="status" aria-live="polite"></div>
+  <section id="section-1">
+    <ul class="section" id="activities"></ul>
+  </section>
+</div>
+<script>
+(function () {
+  var extra = 1 + (Math.floor(Date.now() / 45000) % 8);
+  try { var f = new URLSearchParams(location.search).get("extra"); if (f) extra = parseInt(f, 10); } catch (e) {}
+  var base = ["Announcements", "Anonymous Open Forum Test", "Week 1 Quiz", "Course Feedback"];
+  var names = [];
+  for (var i = extra; i >= 1; i--) names.push("Open Forum " + i);
+  names = names.concat(base);
+  var items = ["Edit settings", "Move", "Hide", "Duplicate", "Assign roles", "Group mode"];
+  var ul = document.getElementById("activities");
+  names.forEach(function (name) {
+    var li = document.createElement("li");
+    li.className = "activity";
+    var menu = items.map(function (t) { return '<a class="dropdown-item menu-action" href="#" role="menuitem">' + t + '</a>'; }).join("") +
+      '<a class="dropdown-item editing_delete text-danger menu-action" href="#" role="menuitem"> Delete</a>';
+    li.innerHTML =
+      '<div class="activity-item"><div class="activityname">' + name + '</div>' +
+      '<div class="action-menu"><div class="dropdown">' +
+        '<button type="button" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Edit actions for ' + name + '">Edit</button>' +
+        '<div class="dropdown-menu" role="menu">' + menu + '</div>' +
+      '</div></div></div>';
+    var btn = li.querySelector(".dropdown-toggle"), dm = li.querySelector(".dropdown-menu");
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = dm.classList.contains("show");
+      document.querySelectorAll(".dropdown-menu.show").forEach(function (m) { m.classList.remove("show"); });
+      if (!open) dm.classList.add("show");
+      btn.setAttribute("aria-expanded", String(!open));
+    });
+    li.querySelector(".editing_delete").addEventListener("click", function (e) {
+      e.preventDefault();
+      dm.classList.remove("show");
+      document.getElementById("status").textContent = "Deleted " + name;
+    });
+    ul.appendChild(li);
+  });
+  document.addEventListener("click", function () { document.querySelectorAll(".dropdown-menu.show").forEach(function (m) { m.classList.remove("show"); }); });
+})();
+</script>
+</body>
+</html>
