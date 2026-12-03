@@ -59,7 +59,11 @@
   ];
   var extra = [];
   for (var i = 0; i < Math.min(loads, 8); i++) extra.push({ title: "New listing #" + (i + 1) + " at 1" + i + " Oak Lane", status: "Active" });
-  var all = extra.reverse().concat(base);
+  // Older listings drop off the end so the page always shows 13 cards: every saved card position still exists at
+  // replay time, and holds a different (non-draft) card whose Edit & Activate link is hidden.
+  var older = [];
+  for (var j = 0; j < 8 - Math.min(loads, 8); j++) older.push({ title: "Older listing #" + (j + 1) + " at 2" + j + " Birch Way", status: "Rented" });
+  var all = extra.reverse().concat(base).concat(older);
   var host = document.getElementById("cards");
   all.forEach(function (l, idx) {
     var card = document.createElement("div");
