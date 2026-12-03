@@ -28,7 +28,6 @@
 -->
 <header>OpenLMS sandbox copy</header>
 <nav>Home / My courses / Course 101</nav>
-<div id="hidden-dialogs"></div>
 <main>
   <h1>Course 101</h1>
   <p>Customer 2 copy: open the activity chooser, then close it with its Close (x) button.</p>
@@ -52,10 +51,13 @@
       '<div class="moodle-dialogue-bd"><p>' + title + ' content</p></div></div></div>';
     return base;
   }
-  var holder = document.getElementById("hidden-dialogs");
-  var n = 1 + (Math.floor(Date.now() / 45000) % 6);
+  // Hidden dialogs are direct children of <body> (as on the customer's page), so the open dialog's
+  // body/div[k] position depends on how many there are.
+  var mainEl = document.querySelector("main");
+  var periodMs = 1000 * (Number(new URLSearchParams(location.search).get("period")) || 45);
+  var n = 1 + (Math.floor(Date.now() / periodMs) % 6);
   var titles = ["Confirm", "Delete activity", "Move activity", "Share", "Report", "Help"];
-  for (var i = 0; i < n; i++) holder.appendChild(dialog(titles[i], true));
+  for (var i = 0; i < n; i++) document.body.insertBefore(dialog(titles[i], true), mainEl);
   document.getElementById("add-activity").addEventListener("click", function () {
     var d = dialog("Add an activity or resource", false);
     d.querySelector(".closebutton").addEventListener("click", function () {
