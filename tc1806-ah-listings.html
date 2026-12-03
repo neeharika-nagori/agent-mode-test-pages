@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TC-1806 listings (customer shape)</title>
+<!-- Same icon set and class as the customer's card menu: Font Awesome 5 "far fa-edit" (16 px glyph). -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f5f7; }
+  .pagecontainer { padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .note { color: #555; font-size: 13px; margin: 0 0 12px; }
+  #status { margin: 8px 0 12px; font-weight: bold; min-height: 20px; }
+  .listing-card { background: #fff; border: 1px solid #ddd; border-radius: 8px; margin: 0 0 10px; padding: 12px; width: 520px; }
+  .listing-title { font-size: 16px; font-weight: bold; }
+  .listing-status { font-size: 12px; color: #666; margin: 2px 0 8px; }
+  .listing-actions { list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; }
+  .listing-actions a { color: #1a5fb4; text-decoration: none; font-size: 15px; cursor: pointer; }
+  .listing-actions i { font-size: 16px; margin-right: 4px; }
+</style>
+</head>
+<body id="body">
+<!--
+  TC-1806 (Stability 1.10) customer-shape page for rows 99 / 127.
+  Copies what the customer's replay data shows:
+  - every card has the same action menu: ul > li > a[data-track="listing-card-edit-activate"] > i.far.fa-edit + "Edit & Activate"
+  - only DRAFT cards show that link; on other cards it exists but is hidden (display:none, as a knockout `visible:` binding does)
+  - the list GROWS between the AI run and the replay (customer: div[21] -> div[23]). Here one more card is added at the top on
+    every page load in the same tab (localStorage counter), so the draft card moves down one slot per load.
+-->
+<form id="form">
+  <div class="pagecontainer">
+    <div class="pagecontainerwrapper">
+      <div id="listingcontent">
+        <div class="wrapper">
+          <h1>My listings</h1>
+          <p class="note">Each card has an <b>Edit &amp; Activate</b> action. Only draft listings can be edited and activated.</p>
+          <div id="status" aria-live="polite"></div>
+          <div id="cards"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+<script>
+(function () {
+  var key = "tc1806_ah_loads";
+  var loads = 0;
+  try { loads = parseInt(localStorage.getItem(key) || "0", 10) + 1; localStorage.setItem(key, String(loads)); } catch (e) { loads = 1; }
+  var base = [
+    { title: "2 Bedroom Apartment at 14 Elm Street", status: "Active" },
+    { title: "Room for Rent at 88 Lake Road", status: "Active" },
+    { title: "Room for Rent at 309 Dorset Hill", status: "Draft" },
+    { title: "Studio at 5 Pine Court", status: "Rented" },
+    { title: "3 Bedroom House at 860 6th Avenue", status: "Active" }
+  ];
+  var extra = [];
+  for (var i = 0; i < Math.min(loads, 6); i++) extra.push({ title: "New listing #" + (i + 1) + " at 1" + i + " Oak Lane", status: "Active" });
+  var all = extra.reverse().concat(base);
+  var host = document.getElementById("cards");
+  all.forEach(function (l, idx) {
+    var card = document.createElement("div");
+    card.className = "listing-card";
+    var isDraft = l.status === "Draft";
+    card.innerHTML =
+      '<div class="listing-body"><div><div>' +
+        '<div class="listing-title">' + l.title + '</div>' +
+        '<div class="listing-status">Status: ' + l.status + '</div>' +
+        '<ul class="listing-actions">' +
+          '<li' + (isDraft ? '' : ' style="display:none"') + '><a class="#" data-track="listing-card-edit-activate" data-track-id="' + (25500 + idx) + '"><i class="far fa-edit"></i>Edit &amp; Activate</a></li>' +
+          '<li><a class="#" data-track="listing-card-view"><i class="far fa-eye"></i>View</a></li>' +
+        '</ul>' +
+      '</div></div></div>';
+    var a = card.querySelector('a[data-track="listing-card-edit-activate"]');
+    a.addEventListener("click", function () { document.getElementById("status").textContent = "Editing " + l.title; });
+    host.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>
