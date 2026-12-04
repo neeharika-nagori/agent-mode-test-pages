@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Northfield Bank</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; }
+  header { background: #0b3d2e; color: #fff; padding: 12px 32px; display: flex; gap: 8px; align-items: center; }
+  header .brand { font-weight: 700; margin-right: 24px; }
+  .menu { position: relative; }
+  .menu > button { background: none; border: 0; color: #fff; font-size: 16px; padding: 8px 14px; cursor: pointer; }
+  .menu ul { display: none; position: absolute; top: 40px; left: 0; background: #fff; list-style: none; margin: 0;
+             padding: 8px 0; min-width: 180px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  .menu.open ul { display: block; }
+  .menu ul a { display: block; padding: 6px 16px; color: #0b3d2e; }
+  main { margin: 32px; }
+  section { display: none; }
+  section.on { display: block; }
+  #leave { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); }
+  #leave .box { background: #fff; width: 380px; margin: 120px auto; padding: 20px; position: relative; }
+  #leave .x { position: absolute; right: 10px; top: 6px; border: 0; background: none; font-size: 22px; cursor: pointer; }
+</style>
+</head>
+<body>
+<!-- TC-1807 (Stability 1.9) copy of sheet rows 104 and 97: open the "Business" menu, then click "Savings".
+     The Business button's click handler blocks the page for ?ms= milliseconds (default 20000) and then opens
+     the menu; a second click closes it again (a toggle). ?ms2= blocks the "Open an account" click the same way
+     (default 0). "Open an account" shows a "leaving our site" dialog with a Close (x) button (row 97). -->
+<header>
+  <span class="brand">Northfield Bank</span>
+  <div class="menu" id="m-personal"><button id="b-personal" aria-expanded="false">Personal</button>
+    <ul><li><a href="#personal-checking" data-s="personal-checking">Checking</a></li>
+        <li><a href="#credit-cards" data-s="credit-cards">Credit cards</a></li></ul></div>
+  <div class="menu" id="m-business"><button id="b-business" aria-expanded="false">Business</button>
+    <ul><li><a href="#business-savings" data-s="business-savings">Savings</a></li>
+        <li><a href="#business-checking" data-s="business-checking">Checking</a></li>
+        <li><a href="#business-loans" data-s="business-loans">Loans</a></li></ul></div>
+</header>
+<main>
+  <section id="home" class="on"><h1>Banking made simple</h1><p>Choose Personal or Business in the top bar.</p></section>
+  <section id="business-savings"><h1>Business Savings</h1><p>Grow your business reserves with a high-yield account.</p>
+    <button id="open-acct">Open an account</button><p id="acct-status">No account opened</p></section>
+  <section id="business-checking"><h1>Business Checking</h1></section>
+  <section id="business-loans"><h1>Business Loans</h1></section>
+  <section id="personal-checking"><h1>Personal Checking</h1></section>
+  <section id="credit-cards"><h1>Credit Cards</h1><p>Compare our cards.</p></section>
+</main>
+<div id="leave" role="dialog" aria-modal="true" aria-labelledby="leave-h">
+  <div class="box"><button class="x" id="leave-close" aria-label="Close">&times;</button>
+    <h2 id="leave-h">You are leaving Northfield Bank</h2>
+    <p>Our partner site opens in a new window.</p></div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const ms = Number(q.get("ms") ?? 20000), ms2 = Number(q.get("ms2") ?? 0);
+  const busy = (n) => { const t = Date.now(); while (Date.now() - t < n) { /* page busy */ } };
+  const toggle = (id, wait) => {
+    const m = document.getElementById("m-" + id), b = document.getElementById("b-" + id);
+    b.addEventListener("click", () => {
+      busy(wait);
+      document.querySelectorAll(".menu").forEach((o) => { if (o !== m) o.classList.remove("open"); });
+      m.classList.toggle("open");
+      b.setAttribute("aria-expanded", String(m.classList.contains("open")));
+    });
+  };
+  toggle("business", ms);
+  toggle("personal", 0);
+  document.querySelectorAll("[data-s]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.id === a.dataset.s));
+    document.querySelectorAll(".menu").forEach((o) => o.classList.remove("open"));
+  }));
+  document.getElementById("open-acct").addEventListener("click", () => {
+    busy(ms2);
+    document.getElementById("leave").style.display = "block";
+    document.getElementById("acct-status").textContent = "Partner site notice shown";
+  });
+  document.getElementById("leave-close").addEventListener("click", () => {
+    document.getElementById("leave").style.display = "none";
+  });
+</script>
+</body>
+</html>

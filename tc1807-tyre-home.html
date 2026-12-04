@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TyreHub - Sign in</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; }
+  header { background: #102a43; color: #fff; padding: 14px 32px; display: flex; gap: 24px; align-items: center; }
+  header a { color: #fff; font-weight: 600; }
+  main { margin: 32px; }
+  label { display: block; margin-top: 12px; }
+  input { font-size: 16px; padding: 6px; width: 260px; }
+  button { font-size: 16px; padding: 8px 18px; margin-top: 16px; }
+  #home { display: none; }
+</style>
+</head>
+<body>
+<!-- TC-1807 (Stability 1.9) copy of sheet row 2: sign in, press Enter, then click "Find A Store".
+     The link's click handler blocks the page for ?ms= milliseconds (default 20000) before it navigates,
+     so the click lands but Playwright's click call cannot return in time. -->
+<header><span>TyreHub</span><nav id="nav" hidden><a id="store" href="tc1807-tyre-stores.html">Find A Store</a></nav></header>
+<main>
+  <section id="login">
+    <h1>Sign in to your account</h1>
+    <form id="f">
+      <label>Email <input id="email" type="email" autocomplete="off"></label>
+      <label>Password <input id="password" type="password" autocomplete="off"></label>
+      <button type="submit">Sign in</button>
+    </form>
+  </section>
+  <section id="home">
+    <h1>Welcome back</h1>
+    <p>Book a fitting at a store near you. Use <b>Find A Store</b> in the top bar.</p>
+  </section>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const ms = Number(q.get("ms") ?? 20000);
+  const store = document.getElementById("store");
+  store.href = "tc1807-tyre-stores.html" + location.search;
+  document.getElementById("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!document.getElementById("email").value || !document.getElementById("password").value) return;
+    document.getElementById("login").style.display = "none";
+    document.getElementById("home").style.display = "block";
+    document.getElementById("nav").hidden = false;
+  });
+  store.addEventListener("click", () => {
+    const t = Date.now();
+    while (Date.now() - t < ms) { /* block the main thread: the page is busy */ }
+  });
+</script>
+</body>
+</html>
