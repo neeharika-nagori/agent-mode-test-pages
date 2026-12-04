@@ -39,11 +39,13 @@ const all = [
   ["Regency Hill Brass Chandelier", "brass"],
   ["Kathy Ireland Mission Chandelier", "mission"],
 ];
+// ?fixed=1 keeps the results in one order (for checking a fix; the tab bug does not need the shuffle).
+const FIXED = new URLSearchParams(location.search).get("fixed") === "1";
 function show(q) {
   if (!/chandelier/i.test(q || "")) return;
-  history.replaceState(null, "", "?q=" + encodeURIComponent(q));
+  history.replaceState(null, "", "?q=" + encodeURIComponent(q) + (FIXED ? "&fixed=1" : ""));
   document.getElementById("title").textContent = "Chandeliers";
-  const start = Math.floor(Math.random() * all.length);
+  const start = FIXED ? 0 : Math.floor(Math.random() * all.length);
   const order = all.map((_, i) => all[(start + i) % all.length]);
   document.getElementById("results").innerHTML = order.map(([name, slug]) =>
     `<div class="card"><a href="tc1806-lp-product.html?p=${slug}&n=${encodeURIComponent(name)}" target="_blank"><img alt="">${name}</a><div>$${100 + slug.length * 7}.00</div></div>`
