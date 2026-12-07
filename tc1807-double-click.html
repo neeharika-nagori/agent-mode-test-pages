@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor Bank Demo | Business banking</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #fff; }
+  header { background: #0b2d5b; color: #fff; padding: 14px 24px; }
+  .intro { padding: 24px; min-height: 1700px; }
+  .menu-area { padding: 24px; background: #f2f4f7; min-height: 600px; }
+  #business { font-size: 16px; padding: 10px 18px; border: 1px solid #0b2d5b; border-radius: 6px; background: #fff; cursor: pointer; }
+  #business-menu { display: none; margin-top: 10px; border: 1px solid #ccd; padding: 8px 16px; width: 260px; background: #fff; }
+  #business-menu.open { display: block; }
+  #business-menu a { display: block; margin: 6px 0; color: #0b2d5b; }
+  #state, #status, #clicks { font-weight: bold; margin-top: 12px; min-height: 22px; }
+  .promo { position: fixed; left: 0; right: 0; bottom: 0; height: 170px; background: #0b2d5b; z-index: 40; }
+  .promo.off { display: none; }
+</style>
+</head>
+<body>
+<!--
+  TC-1807 double-click check. "Business" is a toggle (1st click opens the menu, 2nd click closes it).
+  1) A promo bar is stuck to the bottom of the window (like row 97's sticky header nav). When the button is scrolled
+     just into view it sits under the bar, so the first click attempt is blocked ("intercepts pointer events"); the
+     click tool then scrolls it to another spot and the click goes through. ?bar=0 removes the bar.
+  2) The click handler then keeps the page busy for `ms` ms (default 2500), so the click call times out while the click
+     is being delivered. If the worker then clicks again, the menu closes and the page counts 2 clicks.
+  ?ms=0&bar=0 is the control.
+-->
+<header>Harbor Bank Demo</header>
+<section class="intro">
+  <h1>Business banking</h1>
+  <p>Accounts, loans and services for every size of business.</p>
+</section>
+<section class="menu-area">
+  <button id="business" aria-expanded="false" aria-controls="business-menu">Business</button>
+  <div id="business-menu" role="menu">
+    <a href="#savings" role="menuitem" id="savings">Savings</a>
+    <a href="#checking" role="menuitem" id="checking">Checking</a>
+    <a href="#loans" role="menuitem" id="loans">Loans</a>
+  </div>
+  <div id="state" aria-live="polite">Business menu: closed</div>
+  <div id="clicks" aria-live="polite">Business clicks: 0</div>
+  <div id="status" aria-live="polite"></div>
+</section>
+<div class="promo" id="promo" aria-hidden="true"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var ms = parseInt(q.get("ms") || "2500", 10);
+  var btn = document.getElementById("business"), menu = document.getElementById("business-menu");
+  var state = document.getElementById("state"), clicksEl = document.getElementById("clicks");
+  var status = document.getElementById("status");
+  if (q.get("bar") === "0") document.getElementById("promo").classList.add("off");
+  var n = 0, t0 = Date.now(), times = [];
+  function busy(d) { var end = Date.now() + d; while (Date.now() < end) { /* analytics + menu setup */ } }
+  btn.addEventListener("click", function () {
+    n += 1;
+    times.push(((Date.now() - t0) / 1000).toFixed(2) + "s");
+    busy(ms);
+    var open = !menu.classList.contains("open");
+    menu.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    state.textContent = "Business menu: " + (open ? "open" : "closed");
+    clicksEl.textContent = "Business clicks: " + n + " (at " + times.join(", ") + ")";
+  });
+  menu.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); status.textContent = "Opened " + a.textContent; });
+  });
+})();
+</script>
+</body>
+</html>
