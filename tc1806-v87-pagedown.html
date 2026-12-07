@@ -28,11 +28,15 @@
 </main>
 <script>
 (function () {
+  // ?big=N: each lazy section adds N paragraphs, so BODY's text after a scroll is much larger than before it (like the real site)
+  var big = parseInt(new URLSearchParams(location.search).get("big") || "1", 10);
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (!e.isIntersecting || e.target.dataset.done) return;
       e.target.dataset.done = "1";
-      e.target.innerHTML = "<h2>" + e.target.dataset.title + "</h2><p>" + e.target.dataset.body + "</p>";
+      var paras = "";
+      for (var i = 0; i < big; i++) paras += "<p>" + e.target.dataset.body + " Item " + (i + 1) + " of " + big + ".</p>";
+      e.target.innerHTML = "<h2>" + e.target.dataset.title + "</h2>" + paras;
     });
   }, { threshold: 0.1 });
   document.querySelectorAll(".lazy").forEach(function (s) { io.observe(s); });
