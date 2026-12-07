@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | OpenLMS copy (TC-1806 rows 147/148)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f5f7; }
+  .bs-toast-holder, .bs-region { min-height: 1px; }
+  #page { padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .note { color: #555; font-size: 13px; margin: 0 0 12px; }
+  #status { font-weight: bold; min-height: 20px; margin: 0 0 12px; }
+  .addbox { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; width: 560px; margin: 0 0 12px; }
+  .addbox input { padding: 5px; width: 260px; }
+  .addbox button { padding: 5px 10px; }
+  ul.section { list-style: none; margin: 0; padding: 0; width: 584px; }
+  li.activity { background: #fff; border: 1px solid #ddd; border-radius: 8px; margin: 0 0 8px; padding: 10px 12px; position: relative; }
+  .activity-item { display: flex; justify-content: space-between; align-items: center; }
+  .activityname a { font-size: 15px; color: #0f47ad; text-decoration: none; }
+  .activity-meta { font-size: 12px; color: #666; margin-top: 4px; }
+  .dropdown { position: relative; }
+  a.dropdown-toggle { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; color: #333; text-decoration: none; border-radius: 4px; }
+  a.dropdown-toggle:hover { background: #eee; }
+  i.icon { display: inline-block; width: 20px; height: 16px; font-style: normal; text-align: center; line-height: 16px; font-size: 16px; font-weight: 900; }
+  i.fa-ellipsis-vertical::before { content: "\22EE"; }
+  /* Bootstrap 5 .visually-hidden, as on the customer's site: 1x1, clipped */
+  .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important;
+    margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+  .dropdown-menu { display: none; position: absolute; right: 0; top: 36px; z-index: 10; background: #fff; border: 1px solid #ccc; border-radius: 6px; min-width: 200px; padding: 4px 0; box-shadow: 0 4px 10px rgba(0,0,0,.15); }
+  .dropdown-menu.show { display: block; }
+  .dropdown-item { display: block; padding: 6px 14px; color: #222; text-decoration: none; font-size: 14px; }
+  .dropdown-item:hover { background: #f0f0f0; }
+  .text-danger { color: #b02a37; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 50; display: flex; align-items: center; justify-content: center; }
+  .modal-box { background: #fff; border-radius: 8px; padding: 16px; width: 360px; }
+  .modal-box h5 { margin: 0 0 10px; font-size: 18px; }
+  .modal-box .btns { text-align: right; margin-top: 14px; }
+  .modal-box button { padding: 6px 12px; margin-left: 6px; }
+</style>
+</head>
+<body id="page-site-index">
+<!--
+  TC-1806 (Stability 1.10), sheet rows 147/148 (OpenLMS, Automate sessions cc3cfaee / 8a756013, 11 Nov 2026).
+  Copies the shape of the customer's test (saved test b39390ea, steps 9-14 and 59-64): add a forum named
+  "Open Forum QA Test", then open its action menu (the icon-only <i class="icon fa fa-ellipsis-vertical"> inside
+  <a id="action-menu-toggle-N" role="button" aria-label="Edit">, next to <span class="visually-hidden">Edit</span>),
+  Delete, and confirm. What changes between recording and replay, as on the real site:
+   - each added forum gets a NEW module id and is appended at the END of the list;
+   - older forums with the SAME name are already in the list (left over by earlier runs); how many changes with the
+     clock (every 40 s), so the new forum's row number changes;
+   - action-menu-toggle-N is a per-page counter in DOM order (Moodle), so N shifts with the list;
+   - the number of top-level <div>s in <body> before #page changes with the clock (every 70 s), like the customer's
+     body/div[5] vs body/div[7], so the long saved xpath may not resolve.
+  ?old=N pins the number of leftovers, ?pre=N pins the number of top-level divs.
+-->
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var pre = q.get("pre") ? parseInt(q.get("pre"), 10) : 1 + (Math.floor(Date.now() / 70000) % 3);
+  for (var i = 0; i < pre; i++) document.write('<div class="bs-region" aria-hidden="true"></div>');
+})();
+</script>
+<div id="page">
+  <h1>Branding the site</h1>
+  <p class="note">Add an activity, then use its &#8942; menu. Delete removes the activity.</p>
+  <div id="status" aria-live="polite"></div>
+  <div class="addbox">
+    <label for="id_name">Forum name</label>
+    <input id="id_name" type="text" placeholder="Forum name">
+    <button type="button" id="id_submitbutton">Add an activity</button>
+  </div>
+  <section id="section-1">
+    <ul class="section m-0 p-0 img-text d-block" data-for="cmlist" role="presentation" id="activities"></ul>
+  </section>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var old = q.get("old") ? parseInt(q.get("old"), 10) : 1 + (Math.floor(Date.now() / 40000) % 4);
+  var ul = document.getElementById("activities");
+  var statusEl = document.getElementById("status");
+  var nextId = 270 + (Math.floor(Date.now() / 1000) % 600);
+  var menuItems = ["Edit settings", "Move", "Availability", "Duplicate", "Assign roles", "Group mode", "Permalink"];
+
+  function closeMenus() {
+    document.querySelectorAll(".dropdown-menu.show").forEach(function (m) {
+      m.classList.remove("show");
+      var t = document.querySelector('[aria-controls="' + m.id + '"]');
+      if (t) t.setAttribute("aria-expanded", "false");
+    });
+  }
+  // Moodle numbers action menus in page order: re-number every toggle after the list changes.
+  function renumber() {
+    var n = 12;
+    ul.querySelectorAll("li.activity").forEach(function (li) {
+      var a = li.querySelector("a.dropdown-toggle"), m = li.querySelector(".dropdown-menu");
+      n += 1;
+      a.id = "action-menu-toggle-" + n;
+      a.setAttribute("aria-controls", "action-menu-" + n + "-menu");
+      m.id = "action-menu-" + n + "-menu";
+      m.setAttribute("aria-labelledby", a.id);
+    });
+  }
+  function confirmDelete(li, name, isNew) {
+    var bd = document.createElement("div");
+    bd.className = "modal-backdrop";
+    bd.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="dlg-title">' +
+      '<h5 id="dlg-title">Confirm</h5><p>Are you sure that you want to delete "' + name + '"?</p>' +
+      '<div class="btns"><button type="button" class="btn-cancel">Cancel</button>' +
+      '<button type="button" class="btn-delete">Delete</button></div></div>';
+    bd.querySelector(".btn-cancel").addEventListener("click", function () { bd.remove(); });
+    bd.querySelector(".btn-delete").addEventListener("click", function () {
+      bd.remove();
+      li.remove();
+      renumber();
+      statusEl.textContent = isNew ? "Deleted the new forum" : "Deleted an OLD forum (wrong one)";
+    });
+    document.body.appendChild(bd);
+  }
+  function addActivity(name, meta, isNew) {
+    var id = nextId++;
+    var li = document.createElement("li");
+    li.className = "activity hsuforum modtype_hsuforum activity-wrapper";
+    li.id = "module-" + id;
+    li.setAttribute("data-for", "cmitem");
+    li.setAttribute("data-id", String(id));
+    var menu = menuItems.map(function (t) { return '<a class="dropdown-item menu-action" href="#" role="menuitem" tabindex="-1">' + t + '</a>'; }).join("") +
+      '<a class="dropdown-item editing_delete text-danger menu-action" href="#cm_delete&id=' + id + '" role="menuitem" tabindex="-1"> Delete</a>';
+    li.innerHTML =
+      '<div class="activity-item">' +
+        '<div><div class="activityname"><a href="#view.php?id=' + id + '">' + name + '</a></div>' +
+        '<div class="activity-meta">' + meta + '</div></div>' +
+        '<div class="action-menu"><div class="dropdown">' +
+          '<a href="#" role="button" class="btn btn-icon d-flex no-caret dropdown-toggle icon-no-margin" tabindex="0" aria-label="Edit" aria-haspopup="true" aria-expanded="false" data-bs-toggle="dropdown">' +
+            '<i class="icon fa fa-ellipsis-vertical fa-fw " aria-hidden="true"></i><span class="visually-hidden">Edit</span></a>' +
+          '<div class="dropdown-menu dropdown-menu-end menu" role="menu" data-rel="menu-content">' + menu + '</div>' +
+        '</div></div>' +
+      '</div>';
+    var btn = li.querySelector(".dropdown-toggle"), dm = li.querySelector(".dropdown-menu");
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var open = dm.classList.contains("show");
+      closeMenus();
+      if (!open) { dm.classList.add("show"); btn.setAttribute("aria-expanded", "true"); }
+    });
+    li.querySelector(".editing_delete").addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeMenus();
+      confirmDelete(li, name, isNew);
+    });
+    ul.appendChild(li);
+    renumber();
+    return li;
+  }
+
+  addActivity("Open Forum Auto Test", "1 unread post", false);
+  for (var i = 0; i < old; i++) addActivity("Open Forum QA Test", "Recent forum posts: Admin discussion, " + (i + 1) + " hour ago", false);
+
+  document.getElementById("id_submitbutton").addEventListener("click", function () {
+    var name = document.getElementById("id_name").value.trim();
+    if (!name) { statusEl.textContent = "Enter a forum name"; return; }
+    addActivity(name, "Recent forum posts: none yet", true);
+    document.getElementById("id_name").value = "";
+    statusEl.textContent = "Added " + name;
+  });
+  document.addEventListener("click", closeMenus);
+})();
+</script>
+</body>
+</html>
