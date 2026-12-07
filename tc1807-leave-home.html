@@ -23,7 +23,11 @@ footer a{color:#fff}.social img{width:20px;height:22px;margin-right:12px;backgro
 <p>By clicking continue below, you will be taken to a third-party website. To return, click the close button in the top right corner.</p>
 <button id="cont">Continue</button></div></div>
 <script>
-if (new URLSearchParams(location.search).get('reset')) sessionStorage.removeItem('irSeen');
+if (new URLSearchParams(location.search).get('reset')) {
+  // clear once, then drop ?reset=1 so going back to this page keeps the flag
+  sessionStorage.removeItem('irSeen');
+  history.replaceState(null, '', location.pathname);
+}
 let target='';
 const open=(href)=>{target=href;document.getElementById('leave').classList.add('on')};
 document.getElementById('ir').addEventListener('click',e=>{
