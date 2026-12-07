@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Home | Harbor Bank Demo</title>
+<style>body{font-family:Arial,sans-serif;margin:0}main{padding:24px;min-height:900px}footer{background:#0b2545;color:#fff;padding:24px;display:flex;gap:40px}
+footer a{color:#fff}.social img{width:20px;height:22px;margin-right:12px;background:#fff;border-radius:3px}
+#leave{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5)}#leave.on{display:block}
+#leave .box{background:#fff;width:480px;margin:120px auto;padding:20px;border-radius:6px;position:relative}#leave .x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:22px;cursor:pointer}</style>
+</head><body>
+<!-- TC-1807 row 97 copy. Live on 4 Nov: "Investor Relations" click 1 navigated to a page, the agent went back,
+     and click 2 on the SAME link opened a "You are now leaving" dialog. Click 2 was fast, its recorder events
+     reached the worker, and no step was saved. Here: the first click navigates; after that (sessionStorage flag)
+     the same link opens the leaving dialog. Reset with ?reset=1. -->
+<main><h1>Welcome to Harbor Bank Demo</h1><p>Personal and business banking.</p></main>
+<footer>
+  <div><h4>About</h4><a id="ir" href="tc1807-leave-ir.html">Investor Relations</a><br><a href="#">Careers</a></div>
+  <div class="social"><h4>Follow us</h4>
+    <a href="https://example.com/fb" class="ext"><img alt="Harbor Bank Facebook" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></a>
+    <a href="https://example.com/ig" class="ext"><img alt="Harbor Bank Instagram" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></a>
+    <a href="https://example.com/li" class="ext"><img alt="Harbor Bank Linked In" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></a>
+  </div>
+</footer>
+<div id="leave" role="dialog" aria-modal="true"><div class="box"><h2>You are now leaving www.HarborBankDemo.com</h2>
+<button class="x" aria-label="×" id="close">×</button>
+<p>By clicking continue below, you will be taken to a third-party website. To return, click the close button in the top right corner.</p>
+<button id="cont">Continue</button></div></div>
+<script>
+if (new URLSearchParams(location.search).get('reset')) sessionStorage.removeItem('irSeen');
+let target='';
+const open=(href)=>{target=href;document.getElementById('leave').classList.add('on')};
+document.getElementById('ir').addEventListener('click',e=>{
+  if(sessionStorage.getItem('irSeen')){e.preventDefault();open('https://example.com/investors')}
+  else sessionStorage.setItem('irSeen','1');
+});
+document.querySelectorAll('a.ext').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();open(a.href)}));
+document.getElementById('close').onclick=()=>document.getElementById('leave').classList.remove('on');
+document.getElementById('cont').onclick=()=>{document.getElementById('leave').classList.remove('on');window.open(target,'_blank')};
+</script>
+</body></html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Add new listing | HomeRent Demo</title>
+<style>body{font-family:Arial,sans-serif;margin:0}header{background:#123;color:#fff;padding:14px 24px}main{padding:24px}
+.tiles{display:flex;gap:20px}.tile{border:1px solid #ccc;border-radius:8px;padding:20px;width:300px}.btn{display:inline-block;background:#1a6;color:#fff;padding:10px 18px;border-radius:4px;text-decoration:none}
+form{margin-top:24px;display:none}form.on{display:block}label{display:block;margin:8px 0 4px}input{width:360px;padding:8px}</style>
+</head><body>
+<header>HomeRent Demo</header>
+<main><h1>Add new listing</h1>
+<div class="tiles">
+  <div class="tile" id="roomforrentwizard"><h3>Room for rent</h3><p>List a single room for rent within your property</p><a class="btn" href="javascript:void(0);" data-kind="room">List a Room</a></div>
+  <div class="tile" id="singlewizard"><h3>Single unit</h3><p>List a single-family home, apartment or condo</p><a class="btn" href="javascript:void(0);" data-kind="unit">List a Unit</a></div>
+  <div class="tile" id="communitywizard"><h3>Entire community</h3><p>List multiple units including models and floor plans</p><a class="btn" href="javascript:void(0);" data-kind="community">List a Community</a></div>
+</div>
+<form id="f"><h2 id="ftitle">Listing details</h2><label for="txtAutoAddress">Address*</label><input id="txtAutoAddress" placeholder="Enter a location"></form>
+</main>
+<script>
+document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{
+  document.getElementById('ftitle').textContent='Listing details: '+b.textContent;
+  document.getElementById('f').classList.add('on');
+}));
+</script>
+</body></html>

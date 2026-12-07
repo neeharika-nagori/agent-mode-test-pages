@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Owner dashboard | HomeRent Demo</title>
+<style>body{font-family:Arial,sans-serif;margin:0}header{background:#123;color:#fff;padding:14px 24px;display:flex;gap:24px;align-items:center}
+header a{color:#fff;text-decoration:none;font-weight:bold}main{padding:24px}.card{border:1px solid #ccc;border-radius:6px;padding:16px;margin:12px 0;width:420px}</style>
+</head><body>
+<!-- TC-1807 row 100 copy: a link whose click navigates within ~1 s (full page load). Live on 5 Nov the agent's
+     "Add New Listing" click was fast, its recorder events reached the worker, and no step was saved. -->
+<header><span>HomeRent Demo</span><a id="addNewListing" href="tc1807-fastnav-wizard.html">Add New Listing</a><a href="#">Messages</a><a href="#">Account</a></header>
+<main><h1>Owner dashboard</h1>
+<div class="card"><h3>Your listings</h3><p>You have no active listings.</p></div>
+<div class="card"><h3>Tips</h3><p>Add photos to get more views.</p></div></main>
+</body></html>
