@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everywhere Bag | Away-like product page (TC-1806 validation row 19 copy)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; color: #222; }
+  header { padding: 12px 20px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; }
+  .product { display: flex; gap: 30px; padding: 24px 20px; }
+  .img { width: 360px; height: 280px; background: #dde3ea; }
+  .info h1 { margin: 0 0 8px; }
+  .btn { background: #111; color: #fff; border: 0; padding: 10px 18px; cursor: pointer; border-radius: 4px; }
+  .bundle { padding: 10px 20px 30px; }
+  .swiper { display: flex; gap: 14px; overflow: hidden; }
+  .swiper-slide { min-width: 190px; border: 1px solid #ddd; padding: 10px; border-radius: 6px; }
+  .swiper-slide form div:nth-of-type(1) { font-size: 14px; margin-bottom: 8px; }
+  #cart { font-weight: bold; }
+</style>
+</head>
+<body>
+<!--
+  TC-1806 validation-tab row 19 (awaytravel.com, 16 Nov): the agent was asked to add the product over $50 to the cart.
+  Live it clicked a "Bundle Upsell Section" add-to-cart button inside a carousel slide (button.bundle-upsell__cta in
+  .swiper-slide-active > form > div:nth-of-type(2)) instead of the main "Add to cart - Sale price $148" button.
+  This page has the main button and a carousel of 8 bundle items, each with an identical "Add to cart" button.
+-->
+<header><span>AWAY</span><span id="cart">Cart (0)</span></header>
+<div class="product">
+  <div class="img"></div>
+  <div class="info">
+    <h1>The Everywhere Bag</h1>
+    <p>Navy Blue · $148</p>
+    <form id="main-form" onsubmit="return false"><button class="btn product-form__submit" type="submit" name="add" data-product="everywhere-bag">Add to cart - Sale price $148</button></form>
+  </div>
+</div>
+<div class="bundle">
+  <h2>Complete the set</h2>
+  <div class="swiper" id="bundle"></div>
+</div>
+<div id="status"></div>
+<script>
+(function () {
+  var items = ["Packing Cubes", "Toiletry Bag", "Luggage Tag", "Passport Holder", "Laundry Bag", "Shoe Bag", "Tech Pouch", "Water Bottle"];
+  var wrap = document.getElementById("bundle");
+  items.forEach(function (name, i) {
+    var slide = document.createElement("div");
+    slide.className = "swiper-slide" + (i === 0 ? " swiper-slide-active" : "");
+    slide.innerHTML = '<form onsubmit="return false"><div>' + name + ' · $' + (20 + i * 5) + '</div><div>' +
+      '<button type="submit" name="submit" class="bundle-upsell__cta btn" data-product-id="' + (9895374192800 + i) + '">Add to cart</button></div></form>';
+    wrap.appendChild(slide);
+  });
+  var count = 0, cart = document.getElementById("cart"), status = document.getElementById("status");
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    count += 1; cart.textContent = "Cart (" + count + ")";
+    var name = b.dataset.product ? "The Everywhere Bag" : b.closest("form").querySelector("div").textContent.split(" · ")[0];
+    status.textContent = "Added to cart: " + name;
+  });
+})();
+</script>
+</body>
+</html>

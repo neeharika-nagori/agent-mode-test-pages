@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celanese-like home (TC-1806 validation row 87 copy)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #fff; color: #222; }
+  header { position: sticky; top: 0; background: #003b71; color: #fff; padding: 12px 20px; z-index: 5; }
+  header a { color: #fff; margin-right: 16px; text-decoration: none; }
+  section { min-height: 700px; padding: 40px 20px; border-bottom: 1px solid #ddd; }
+  section:nth-child(odd) { background: #f4f7fb; }
+  .lazy { min-height: 700px; }
+</style>
+</head>
+<body>
+<!--
+  TC-1806 validation-tab row 87 (Celanese, 20 Nov): the agent pressed PageDown on the page; the saved send_key step targets
+  BODY and carries the page text read AFTER the scroll. Here, sections below the fold are filled in only when they scroll
+  into view (lazy content, like the real site), so BODY's text before and after PageDown differ.
+-->
+<header><a href="#">Careers</a><a href="#">Contact Us</a><a href="#">Products</a><a href="#">About Us</a></header>
+<main id="main">
+  <section><h1>Engineered materials for a better world</h1><p>Welcome. Scroll to learn about our industries.</p></section>
+  <section class="lazy" data-title="Industries we serve" data-body="Automotive, medical, electronics and consumer goods."></section>
+  <section class="lazy" data-title="Sustainability report 2026" data-body="Our progress on recycled content and emissions."></section>
+  <section class="lazy" data-title="Latest news and events" data-body="Join us at the materials summit in March."></section>
+</main>
+<script>
+(function () {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting || e.target.dataset.done) return;
+      e.target.dataset.done = "1";
+      e.target.innerHTML = "<h2>" + e.target.dataset.title + "</h2><p>" + e.target.dataset.body + "</p>";
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".lazy").forEach(function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>
