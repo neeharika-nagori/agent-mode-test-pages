@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor Bank Demo | Mobile banking</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #fff; }
+  header { position: sticky; top: 0; background: #0b2d5b; color: #fff; padding: 14px 24px; z-index: 5; }
+  main { padding: 24px; min-height: 900px; }
+  footer { background: #f2f4f7; padding: 24px; }
+  .cols { display: flex; gap: 48px; }
+  .cols ul { list-style: none; padding: 0; margin: 0; }
+  .cols li { margin: 6px 0; }
+  .cols a { color: #0b2d5b; }
+  .apps a.btn { display: inline-block; padding: 8px 14px; border: 1px solid #0b2d5b; border-radius: 6px; text-decoration: none; font-weight: bold; margin-right: 8px; }
+  #status { font-weight: bold; margin-top: 16px; min-height: 22px; }
+  .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .backdrop.show { display: flex; }
+  .dialog { background: #fff; border-radius: 8px; padding: 20px; width: 380px; position: relative; }
+  .dialog h2 { margin: 0 0 10px; font-size: 18px; }
+  .dialog .close { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 22px; cursor: pointer; }
+</style>
+</head>
+<body>
+<!--
+  TC-1807 (Stability 1.9) sheet row 97 copy (BankUnited, 4 Nov): the AI's "APP STORE" click was made with click_by_label.
+  The mouse press landed, but the click call did not finish within click_by_label's 3 s first try (5 s budget), so the
+  worker treated it as not clicked and saved no step; the replay later failed on the leaving dialog's Close (x).
+  Here the APP STORE click handler blocks the page for `ms` (default 4000) before it opens the leaving dialog: longer than
+  click_by_label's 3 s first try, far shorter than browser_click's 15 s limit. ?ms=0 is the control (no freeze).
+-->
+<header>Harbor Bank Demo</header>
+<main>
+  <h1>Mobile banking</h1>
+  <p>Our award-winning mobile banking app is just a tap away.</p>
+  <div id="status" aria-live="polite"></div>
+</main>
+<footer>
+  <div class="cols">
+    <div><h3>Follow us</h3><ul>
+      <li><a href="#facebook" class="social">Facebook</a></li>
+      <li><a href="#instagram" class="social">Instagram</a></li>
+      <li><a href="#linkedin" class="social">LinkedIn</a></li>
+    </ul></div>
+    <div><h3>About</h3><ul>
+      <li><a href="#ir" class="about">Investor Relations</a></li>
+      <li><a href="#careers" class="about">Careers</a></li>
+    </ul></div>
+    <div class="apps"><h3>Get the app</h3>
+      <a class="btn" id="app-store" href="https://apps.apple.com/us/app/harbor-bank-demo/id0000000">APP STORE</a>
+      <a class="btn" id="google-play" href="https://play.google.com/store/apps/details?id=demo.harbor">GOOGLE PLAY</a>
+    </div>
+  </div>
+</footer>
+<div class="backdrop" id="speedbump" role="dialog" aria-modal="true" aria-labelledby="sb-title">
+  <div class="dialog">
+    <button class="close" id="speedbumpClose" aria-label="Close">&times;</button>
+    <h2 id="sb-title">You are leaving our site</h2>
+    <p>You are now leaving www.HarborBankDemo.com for a third-party site.</p>
+    <button id="speedbumpContinue">Continue</button>
+  </div>
+</div>
+<script>
+(function () {
+  var ms = parseInt(new URLSearchParams(location.search).get("ms") || "4000", 10);
+  var sb = document.getElementById("speedbump"), status = document.getElementById("status"), target = "";
+  function busy(n) { var end = Date.now() + n; while (Date.now() < end) { /* the site's analytics + speedbump setup */ } }
+  function openSpeedbump(e, name) {
+    e.preventDefault();
+    target = name;
+    busy(ms);
+    sb.classList.add("show");
+  }
+  document.getElementById("app-store").addEventListener("click", function (e) { openSpeedbump(e, "App Store"); });
+  document.getElementById("google-play").addEventListener("click", function (e) { openSpeedbump(e, "Google Play"); });
+  document.querySelectorAll("a.social, a.about").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); status.textContent = "Opened " + a.textContent; });
+  });
+  document.getElementById("speedbumpClose").addEventListener("click", function () { sb.classList.remove("show"); status.textContent = "Dialog closed"; });
+  document.getElementById("speedbumpContinue").addEventListener("click", function () {
+    sb.classList.remove("show"); status.textContent = "Leaving to " + target;
+  });
+})();
+</script>
+</body>
+</html>
