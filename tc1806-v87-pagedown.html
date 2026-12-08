@@ -30,6 +30,13 @@
 (function () {
   // ?big=N: each lazy section adds N paragraphs, so BODY's text after a scroll is much larger than before it (like the real site)
   var big = parseInt(new URLSearchParams(location.search).get("big") || "1", 10);
+  // ?rand=1: the top text is new random words on every load, so BODY's text at replay shares nothing with the recording
+  if (new URLSearchParams(location.search).get("rand") === "1") {
+    var W = "alpha bravo cobalt delta ember fjord granite harbor indigo jasper kelp lumen meadow nickel onyx pylon quartz raven summit tundra umber vertex willow xenon yarrow zephyr".split(" ");
+    var pick = function (n) { var o = []; for (var i = 0; i < n; i++) o.push(W[Math.floor(Math.random() * W.length)]); return o.join(" "); };
+    var top = document.querySelector("main section");
+    top.innerHTML = "<p>" + pick(60) + "</p><p>" + pick(60) + "</p>" + top.innerHTML;
+  }
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (!e.isIntersecting || e.target.dataset.done) return;
