@@ -33,8 +33,9 @@
 <script>
 (function () {
   var p = document.getElementById("player"), status = document.getElementById("status");
-  p.addEventListener("mouseenter", function () { p.classList.add("hovered"); status.textContent = "Player controls shown"; });
-  document.getElementById("play").addEventListener("click", function () { status.textContent = "Playing"; });
+  var playing = false;
+  p.addEventListener("mouseenter", function () { p.classList.add("hovered"); if (!playing) status.textContent = "Player controls shown"; });
+  document.getElementById("play").addEventListener("click", function () { playing = true; status.textContent = "Playing"; });
 })();
 </script>
 </body>
