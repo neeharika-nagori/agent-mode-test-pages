@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeRent Demo | Owner dashboard</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #fff; }
+  header { background: #134e4a; color: #fff; padding: 14px 24px; }
+  .intro { padding: 24px; min-height: 1600px; }
+  .actions { padding: 24px; background: #f2f4f7; min-height: 700px; }
+  #addNewListing { display: inline-block; padding: 10px 18px; border-radius: 6px; background: #134e4a; color: #fff; text-decoration: none; font-weight: bold; }
+  #status { font-weight: bold; margin-top: 12px; min-height: 22px; }
+  .loading { position: fixed; inset: 0; background: rgba(255, 255, 255, .6); display: none; z-index: 40; }
+  .loading.on { display: block; }
+</style>
+</head>
+<body>
+<!--
+  TC-1807 (Stability 1.9) sheet row 100 copy (Affordable Housing, 5 Nov): the AI's browser_click on "Add New Listing"
+  waited 14.9 s before the mouse press (the 15 s click limit then ran out), the page moved on, and no step was saved.
+  Here the first page scroll (the click tool scrolling the link into view) shows a see-through loading layer for `wait`
+  ms (default 14000), so the press comes late; the click handler then keeps the page busy for `ms` ms (default 1500)
+  and opens the wizard page. ?wait=0&ms=0 is the control.
+-->
+<header>HomeRent Demo</header>
+<section class="intro">
+  <h1>Owner dashboard</h1>
+  <p>You have no active listings.</p>
+</section>
+<section class="actions">
+  <a id="addNewListing" href="tc1807-fastnav-wizard.html">Add New Listing</a>
+  <div id="status" aria-live="polite"></div>
+</section>
+<div class="loading" id="loading" aria-hidden="true"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var wait = parseInt(q.get("wait") || "14000", 10), ms = parseInt(q.get("ms") || "1500", 10);
+  var layer = document.getElementById("loading"), shown = false;
+  function busy(d) { var end = Date.now() + d; while (Date.now() < end) { /* listing draft setup */ } }
+  window.addEventListener("scroll", function () {
+    if (shown || wait <= 0) return;
+    shown = true;
+    layer.classList.add("on");
+    setTimeout(function () { layer.classList.remove("on"); }, wait);
+  });
+  document.getElementById("addNewListing").addEventListener("click", function (e) {
+    e.preventDefault();
+    busy(ms);
+    location.href = this.getAttribute("href");
+  });
+})();
+</script>
+</body>
+</html>
