@@ -45,9 +45,12 @@
     document.getElementById("home").style.display = "block";
     document.getElementById("nav").hidden = false;
   });
+  // ?newtab=1: the store page opens in a NEW tab once the freeze ends, and the link leaves this page
+  if (q.get("newtab") === "1") store.target = "_blank";
   store.addEventListener("click", () => {
     const t = Date.now();
     while (Date.now() - t < ms) { /* block the main thread: the page is busy */ }
+    if (q.get("newtab") === "1") setTimeout(() => store.remove(), 0);
   });
 </script>
 </body>
