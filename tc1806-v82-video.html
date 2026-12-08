@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach Demo | Video player</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #fff; }
+  header { background: #222; color: #fff; padding: 14px 24px; }
+  .intro { padding: 24px; min-height: 1800px; }
+  article.player { position: relative; width: 640px; height: 360px; margin: 24px; background: #111; color: #ddd; }
+  article.player .screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  article.player .controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px; background: rgba(0, 0, 0, .7); display: none; gap: 10px; }
+  article.player:hover .controls, article.player.hovered .controls { display: flex; }
+  #status { margin: 24px; font-weight: bold; min-height: 22px; }
+</style>
+</head>
+<body>
+<!--
+  TC-1806 (Stability 1.10) validation row 82 copy (video player, 20 Nov): the agent pressed End, then hovered the video
+  player. The End key's late keyup on BODY was lifted onto the hover, so the hover was saved on BODY and replay failed
+  "element is not visible". TC-1620's refusal guard should reject the BODY capture and save the player instead.
+-->
+<header>Coach Demo</header>
+<section class="intro"><h1>Video player</h1><p>Scroll down to watch the latest video.</p></section>
+<article class="player" aria-label="Video Player" id="player">
+  <div class="screen">Latest collection video</div>
+  <div class="controls" role="toolbar" aria-label="Player controls">
+    <button id="play">Play</button><button id="mute">Mute</button><button id="fullscreen">Fullscreen</button>
+  </div>
+</article>
+<div id="status" aria-live="polite"></div>
+<script>
+(function () {
+  var p = document.getElementById("player"), status = document.getElementById("status");
+  p.addEventListener("mouseenter", function () { p.classList.add("hovered"); status.textContent = "Player controls shown"; });
+  document.getElementById("play").addEventListener("click", function () { status.textContent = "Playing"; });
+})();
+</script>
+</body>
+</html>
