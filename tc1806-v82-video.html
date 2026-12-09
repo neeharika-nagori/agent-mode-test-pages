@@ -30,7 +30,21 @@
   </div>
 </article>
 <div id="status" aria-live="polite"></div>
+<!-- ?end=1: a tall gap, then a note that appears only once the window is scrolled to the very bottom (proves End). -->
+<div id="endgap"></div>
+<div id="endnote" style="margin: 24px; font-weight: bold;"></div>
 <script>
+(function () {
+  if (/[?&]end=1\b/.test(location.search)) {
+    document.getElementById("endgap").style.height = "1600px";
+    var note = document.getElementById("endnote");
+    var check = function () {
+      var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 5;
+      if (atBottom && window.scrollY > 0 && !note.textContent) note.textContent = "You reached the end of the page";
+    };
+    window.addEventListener("scroll", check, { passive: true });
+  }
+})();
 (function () {
   var p = document.getElementById("player"), status = document.getElementById("status");
   var playing = false;
