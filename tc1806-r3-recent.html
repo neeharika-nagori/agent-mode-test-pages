@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opportunities | Sales</title>
+<style>
+  body { font-family: sans-serif; margin: 0; background: #f3f3f3; }
+  header { background: #0176d3; color: #fff; padding: 12px 20px; font-weight: bold; }
+  .card { background: #fff; margin: 20px; padding: 16px; border-radius: 6px; width: 520px; }
+  .card h2 { margin: 0 0 10px; font-size: 16px; }
+  table { border-collapse: collapse; width: 100%; }
+  td { border-top: 1px solid #ddd; padding: 8px 6px; }
+  td a { color: #0176d3; }
+  #detail h1 { font-size: 22px; }
+</style>
+</head>
+<body>
+<!-- Copy page for Stability 1.10 row 132 (R3): "Recently Viewed" list of 10 opportunity links.
+     Opening a record moves it to the top (localStorage, like Salesforce does on its server), and because a fresh
+     replay browser has no localStorage, other "recently viewed" records also rotate in with the clock (one step
+     every 2 minutes), so a record's row number at replay differs from the recording.
+     ?id=<n> shows that record's detail page. -->
+<header>Sales</header>
+<div id="list" class="card">
+  <h2>Recently Viewed</h2>
+  <table><tbody id="rows"></tbody></table>
+</div>
+<div id="detail" class="card" hidden>
+  <p><a href="tc1806-r3-recent.html">&larr; Opportunities</a></p>
+  <p>Opportunity</p>
+  <h1 id="name"></h1>
+  <p>Stage: Qualification &middot; Amount: $12,500</p>
+</div>
+<script>
+  var all = ["Acme Renewal Q1", "Globex Expansion", "Qualification Test Opportunity", "Initech Upsell", "Umbrella Pilot",
+    "Stark Services 2027", "Wayne Logistics", "Hooli Cloud Deal", "Soylent Supply", "Vandelay Imports", "Pied Piper Seats",
+    "Wonka Retail", "Tyrell Robotics", "Cyberdyne Support"];
+  var KEY = "tc1806r3.recent";
+  var stored = [];
+  try { stored = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { stored = []; }
+  // clock rotation: every 2 minutes a different record has been "viewed" by someone else
+  var step = Math.floor(Date.now() / 120000);
+  var rotated = all.slice();
+  for (var s = 0; s < step % 7; s++) rotated.unshift(rotated.splice(3 + (s % 5), 1)[0]);
+  var order = stored.filter(function (n) { return all.indexOf(n) >= 0; });
+  rotated.forEach(function (n) { if (order.indexOf(n) < 0) order.push(n); });
+  order = order.slice(0, 10);
+  var q = new URLSearchParams(location.search);
+  var id = q.get("id");
+  if (id !== null && all[+id]) {
+    var name = all[+id];
+    stored = [name].concat(stored.filter(function (n) { return n !== name; }));
+    localStorage.setItem(KEY, JSON.stringify(stored.slice(0, 10)));
+    document.getElementById("list").hidden = true;
+    document.getElementById("detail").hidden = false;
+    document.getElementById("name").textContent = name;
+    document.title = name + " | Opportunity";
+  } else {
+    var tb = document.getElementById("rows");
+    order.forEach(function (n) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td><a href="?id=' + all.indexOf(n) + '">' + n + '</a></td><td>Opportunity</td>';
+      tb.appendChild(tr);
+    });
+  }
+</script>
+</body>
+</html>

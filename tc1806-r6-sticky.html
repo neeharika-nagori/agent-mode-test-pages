@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pricing</title>
+<style>
+  body { font-family: sans-serif; margin: 0; }
+  .top { padding: 20px; background: #f5f5f5; }
+  .tabs button { padding: 6px 14px; margin-right: 4px; border: 1px solid #888; background: #fff; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: #222; color: #fff; }
+  .hero { height: 1400px; padding: 20px; background: linear-gradient(#fff, #e8eaf6); }
+  .compare-head { position: sticky; top: 0; background: #fff; padding: 12px 20px; border-bottom: 2px solid #333; z-index: 3; }
+  .compare-head .tabs { display: none; }
+  .compare-head.is-stuck .tabs { display: inline-block; }
+  table { border-collapse: collapse; margin: 0 20px; width: 640px; }
+  td, th { border: 1px solid #ccc; padding: 10px; text-align: left; }
+  .filler { height: 1600px; }
+</style>
+</head>
+<body>
+<!-- Copy page for Stability 1.10 row 141 (R6): the plan tabs live in the "Compare plans" header, which shows them
+     only after the page is scrolled far enough for the header to stick (class is-stuck). A second, unrelated
+     "Monthly" tab sits at the top (newsletter frequency) and does not change prices.
+     ?ab=1 : the page randomly serves version A or B per load (element ids/classes pricing-a-* vs pricing-b-*),
+             as the customer's site did (Automate logs, 10 Dec). -->
+<div class="top">
+  <h1>Pricing</h1>
+  <p>Newsletter: <span class="tabs" id="news"><button type="button" aria-selected="true">Weekly</button><button type="button" aria-selected="false">Monthly</button></span></p>
+</div>
+<div class="hero">Plans for every team. Scroll down to compare plans.</div>
+<div class="compare-head" id="head">
+  <strong>Compare plans</strong>
+  <span class="tabs" role="tablist" id="billing">
+    <button type="button" role="tab" data-b="monthly" aria-selected="false">Monthly</button>
+    <button type="button" role="tab" data-b="annual" aria-selected="true">Annual</button>
+  </span>
+</div>
+<table>
+  <tr><th>Plan</th><th>Price</th></tr>
+  <tr><td>Solo</td><td class="price" data-m="$79/mo" data-a="$63/mo">$63/mo</td></tr>
+  <tr><td>Team</td><td class="price" data-m="$199/mo" data-a="$159/mo">$159/mo</td></tr>
+  <tr><td>Business</td><td class="price" data-m="$499/mo" data-a="$399/mo">$399/mo</td></tr>
+</table>
+<div class="filler"></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var v = (q.get("ab") === "1" && Math.random() < 0.5) ? "b" : "a";
+  document.getElementById("billing").querySelectorAll("button").forEach(function (b) {
+    b.id = "pricing-" + v + "-tab-" + b.dataset.b; b.classList.add("pricing-" + v + "-tab");
+  });
+  document.getElementById("head").classList.add("pricing-" + v + "-head");
+  document.querySelectorAll(".price").forEach(function (td, i) { td.id = "pricing-" + v + "-price-" + i; });
+  var head = document.getElementById("head");
+  window.addEventListener("scroll", function () {
+    head.classList.toggle("is-stuck", head.getBoundingClientRect().top <= 0 && window.scrollY > 600);
+  });
+  document.getElementById("billing").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+    document.querySelectorAll(".price").forEach(function (td) { td.textContent = b.dataset.b === "monthly" ? td.dataset.m : td.dataset.a; });
+  });
+  document.getElementById("news").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+  });
+</script>
+</body>
+</html>
