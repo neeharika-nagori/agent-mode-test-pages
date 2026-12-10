@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design studio</title>
+<style>
+  body { font-family: sans-serif; margin: 0; }
+  .banner { background: #e8f5e9; padding: 12px 20px; font-weight: bold; }
+  .wrap { padding: 20px; }
+  #layers li { padding: 6px 10px; cursor: pointer; list-style: none; border: 1px solid #ddd; margin: 4px 0; width: 220px; }
+  #layers li[aria-selected="true"] { background: #bbdefb; }
+  .gap { height: 2600px; background: linear-gradient(#fff, #eee); }
+  #rand { color: #777; }
+</style>
+</head>
+<body>
+<!-- Copy page for Stability 1.10 Type A (rows 116 and 149): page-level keys with no focused field.
+     ?mode=delete   : click a layer, press Delete -> the layer is removed (BODY text changes because of the key itself, row 116).
+     ?mode=ctrlhome : the page opens scrolled to the bottom; Control+Home brings it to the top, and a note appears only then (row 149).
+     ?rand=1        : random words at the top on every load, so BODY's text at replay differs from the recording. -->
+<div class="banner" id="banner">Free shipping on orders over $50</div>
+<p id="topnote" class="wrap"></p>
+<p id="rand" class="wrap"></p>
+<div class="wrap" id="studio">
+  <h1>Design studio</h1>
+  <h2>Layers</h2>
+  <ul id="layers">
+    <li data-name="logo-img">logo-img</li>
+    <li data-name="title-text">title-text</li>
+    <li data-name="bg-shape">bg-shape</li>
+  </ul>
+  <p id="status"></p>
+</div>
+<div class="gap" id="gap"></div>
+<p class="wrap" id="bottom">Bottom of the page</p>
+<script>
+  var q = new URLSearchParams(location.search);
+  if (q.get("rand") === "1") {
+    var W = ["amber","birch","cobalt","delta","ember","fjord","garnet","harbor","indigo","jasper","kelp","lumen","maple","nectar","onyx","pewter"];
+    var o = []; for (var i = 0; i < 8; i++) o.push(W[Math.floor(Math.random() * W.length)]);
+    document.getElementById("rand").textContent = "Session words: " + o.join(" ");
+  }
+  var mode = q.get("mode") || "delete";
+  var selected = null;
+  document.querySelectorAll("#layers li").forEach(function (li) {
+    li.addEventListener("click", function () {
+      document.querySelectorAll("#layers li").forEach(function (x) { x.setAttribute("aria-selected", "false"); });
+      li.setAttribute("aria-selected", "true");
+      selected = li;
+      document.getElementById("status").textContent = "Selected " + li.dataset.name;
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Delete" || e.key === "Backspace") && selected) {
+      var n = selected.dataset.name;
+      selected.remove(); selected = null;
+      document.getElementById("status").textContent = "Removed " + n;
+    }
+  });
+  if (mode === "ctrlhome") {
+    document.getElementById("gap").style.height = "3200px";
+    var armed = false;
+    window.addEventListener("load", function () {
+      setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); setTimeout(function () { armed = true; }, 400); }, 100);
+    });
+    window.addEventListener("scroll", function () {
+      if (armed && window.scrollY === 0) document.getElementById("topnote").textContent = "You are back at the top";
+    });
+  }
+</script>
+</body>
+</html>
