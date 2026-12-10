@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Key proof (TC-1806 val 87 / val 82)</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  #status { position: fixed; top: 0; left: 0; right: 0; z-index: 10; background: #10314f; color: #fff; padding: 12px 20px; font-size: 18px; }
+  #status span { display: block; }
+  .intro { padding: 90px 20px 20px; }
+  .player { margin: 20px; width: 480px; border: 2px solid #333; }
+  .player .screen { height: 220px; background: #222; color: #ccc; display: flex; align-items: center; justify-content: center; }
+  .player .controls { visibility: hidden; padding: 8px; }
+  .player.hovered .controls { visibility: visible; }
+  #gap { height: 4000px; }
+</style>
+</head>
+<body>
+<!--
+  TC-1806 val 87 (Page Down) and val 82 (End) proof page. The status bar is fixed at the top, so checking it never scrolls
+  the page. It counts only REAL key presses (event.isTrusted, as sent by a real keyboard or WebDriver actions; a script's
+  dispatchEvent is not trusted), and it reports whether the WINDOW really scrolled. A replay that sends no key, the wrong
+  key, or a script key event cannot make these lines appear.
+  ?mode=pagedown : Page Down line + "Scrolled down: yes" once window.scrollY > 300
+  ?mode=end      : End line + "Reached the bottom: yes" once the window is at the very bottom; plus a video player to hover
+-->
+<div id="status" role="status" aria-label="Key status">
+  <span id="keys">No keys pressed yet</span>
+  <span id="scroll">Scrolled down: no</span>
+</div>
+<section class="intro"><h1>Key proof page</h1><p>Use the keyboard to move down this page.</p></section>
+<article class="player" aria-label="Video Player" id="player">
+  <div class="screen">Latest collection video</div>
+  <div class="controls" role="toolbar" aria-label="Player controls"><button id="play">Play</button></div>
+  <div id="pstatus" aria-live="polite"></div>
+</article>
+<div id="gap"></div>
+<p id="foot">Footer</p>
+<script>
+(function () {
+  var mode = new URLSearchParams(location.search).get("mode") || "pagedown";
+  var counts = { PageDown: 0, End: 0 };
+  var keys = document.getElementById("keys"), scroll = document.getElementById("scroll");
+  var bottomSeen = false, downSeen = false;
+  var label = { PageDown: "Page Down", End: "End" };
+  var render = function () {
+    var k = mode === "end" ? "End" : "PageDown";
+    if (counts[k] > 0) keys.textContent = label[k] + " pressed " + counts[k] + (counts[k] === 1 ? " time" : " times") + " (real key)";
+    if (mode === "end") scroll.textContent = "Reached the bottom: " + (bottomSeen ? "yes" : "no");
+    else scroll.textContent = "Scrolled down: " + (downSeen ? "yes" : "no");
+  };
+  document.addEventListener("keydown", function (e) {
+    if (!e.isTrusted) return;
+    if (e.key === "PageDown" || e.key === "End") { counts[e.key]++; render(); }
+  }, true);
+  window.addEventListener("scroll", function () {
+    if (window.scrollY > 300) downSeen = true;
+    if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 5) bottomSeen = true;
+    render();
+  }, { passive: true });
+  render();
+  var p = document.getElementById("player"), ps = document.getElementById("pstatus");
+  p.addEventListener("mouseenter", function () { p.classList.add("hovered"); ps.textContent = "Player controls shown"; });
+})();
+</script>
+</body>
+</html>
