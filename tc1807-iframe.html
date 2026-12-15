@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harbor Bank Demo | Online banking (in a frame)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; }
+  header { background: #0b2d5b; color: #fff; padding: 14px 24px; }
+  iframe { display: block; width: 100%; height: 900px; border: 0; border-top: 1px solid #ccd; }
+</style>
+</head>
+<body>
+<!-- TC-1807 (Stability 1.9): the bank page (tc1807-bank.html) inside a same-site iframe. Its "Business" button keeps the
+     page busy for ?ms= ms (default 35000, longer than the 30 s click limit), so the click lands but the click call times
+     out. Checks that a late click INSIDE an iframe is kept once. ?ms=0 is the control. -->
+<header>Harbor Bank Demo - online banking</header>
+<iframe id="bank" title="Harbor Bank online banking"></iframe>
+<script>
+  var q = new URLSearchParams(location.search);
+  document.getElementById("bank").src = "tc1807-bank.html?ms=" + encodeURIComponent(q.get("ms") || "35000");
+</script>
+</body>
+</html>
